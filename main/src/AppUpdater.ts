@@ -4,6 +4,7 @@ import type { UpdateInfo } from "../../ipc/types";
 
 export class AppUpdater {
   private _checkedAtStartup = false;
+  private readonly updatesDisabled = process.argv.includes("--no-updates");
   private _info: UpdateInfo = { state: "initial" };
 
   public readonly noAutoUpdatesReason: Extract<
@@ -24,7 +25,9 @@ export class AppUpdater {
   }
 
   constructor(private server: ServerEvents) {
-    setInterval(this.check, 16 * 60 * 60 * 1000);
+    if (!this.updatesDisabled) {
+      setInterval(this.check, 16 * 60 * 60 * 1000);
+    }
 
     this.server.onEventAnyClient("CLIENT->MAIN::user-action", ({ action }) => {
       if (action === "check-for-update") {
@@ -38,11 +41,11 @@ export class AppUpdater {
     autoUpdater.autoInstallOnAppQuit = false;
     autoUpdater.autoDownload = !process.env.PORTABLE_EXECUTABLE_DIR;
 
-    if (!autoUpdater.autoDownload || process.platform === "darwin") {
-      this.noAutoUpdatesReason = "not-supported";
-    } else if (process.argv.includes("--no-updates")) {
+    if (this.updatesDisabled) {
       autoUpdater.autoDownload = false;
       this.noAutoUpdatesReason = "disabled-by-flag";
+    } else if (!autoUpdater.autoDownload || process.platform === "darwin") {
+      this.noAutoUpdatesReason = "not-supported";
     }
 
     autoUpdater.on("checking-for-update", () => {
@@ -68,7 +71,7 @@ export class AppUpdater {
   }
 
   checkAtStartup() {
-    if (!this._checkedAtStartup) {
+    if (!this.updatesDisabled && !this._checkedAtStartup) {
       this._checkedAtStartup = true;
       this.check();
     }

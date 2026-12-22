@@ -36,7 +36,7 @@ const updateInfo = computed(() => {
     case "update-downloaded":
       return {
         str1: t("updates.available", [rawInfo.version]),
-        str2: t("updates.installed_on_exit"),
+        str2: t("updates.ready_to_install"),
       };
     case "update-available":
       return rawInfo.noDownloadReason

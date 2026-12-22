@@ -277,6 +277,7 @@
     "install_now": "Install now",
     "downloads_page": "Open the Downloads page",
     "installed_on_exit": "It will be installed automatically on exit",
+    "ready_to_install": "Ready to install from Settings → About",
     "download_manually": "You can download it from GitHub",
     "download_disabled": "You have disabled automatic updates download"
   },

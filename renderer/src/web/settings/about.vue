@@ -117,7 +117,7 @@ export default defineComponent({
         case "update-downloaded":
           return {
             str1: t("updates.available", [rawInfo.version]),
-            str2: t("updates.installed_on_exit"),
+            str2: t("updates.ready_to_install"),
             action: quitAndInstall,
             actionText: t("updates.install_now"),
           };
