@@ -2,6 +2,9 @@
   <!-- Render nothing directly, all behavior is applied to the element passed via ref -->
   <tr
     ref="target"
+    class="ee-pinnable-row" tabindex="0" title="Click to pin this listing for comparison"
+    @mousedown.left.prevent @click="localPinListing(result, $event)"
+    @keydown.enter.prevent="localPinListing(result, $event)" @keydown.space.prevent="localPinListing(result, $event)"
     @mouseenter="isHovered = true"
     @mouseleave="isHovered = false"
   >
@@ -48,6 +51,7 @@
     >
       {{ result.quality }}
     </td>
+    <td class="ee-corruption" :class="{ 'ee-corrupted': result.corrupted }">{{ result.corrupted ? "Yes" : "No" }}</td>
     <td class="whitespace-nowrap pl-4 pr-2">
       <div class="inline-flex items-center">
         <div
@@ -76,22 +80,21 @@
         >{{ t("Gone") }}</span
       >
     </td>
-    <td v-if="showSeller" class="whitespace-nowrap px-2">
+    <td v-if="showSeller" class="ee-account-cell">
+      <span class="ee-account-name" :title="result.accountName">{{ result.accountName || "—" }}</span>
       <span
         v-if="result.isMine"
         class="rounded bg-gray-400 px-1 text-gray-800"
         >{{ t("You") }}</span
       >
-      <span v-else class="font-sans text-xs">{{
-        showSeller === "ign" ? result.ign : result.accountName
-      }}</span>
+
       <span
         v-if="result.inDemand"
         class="ml-1 rounded bg-yellow-500 px-1 text-black"
         >{{ t("in demand") }}</span
       >
       <span
-        v-if="!showSeller && result.gone"
+        v-if="result.gone"
         class="ml-1 rounded border-2 border-red-500 px-1 text-red-500"
         >{{ t("Gone") }}</span
       >
@@ -104,6 +107,7 @@
 </template>
 
 <script lang="ts">
+import { localPinListing } from "../modernized";
 import {
   computed,
   defineComponent,
@@ -195,12 +199,12 @@ export default defineComponent({
       // tippy stuff
       instance = tippy(target.value, {
         content: content.value,
-        interactive: true,
+        interactive: false,
         theme: "item-tooltip",
         trigger: "mouseenter",
-        placement: "left",
-        arrow: true,
-        delay: [0, 0],
+        placement: "right",
+        arrow: false,
+        delay: [65, 0],
         animation: false,
         maxWidth: "none",
       });
@@ -216,6 +220,7 @@ export default defineComponent({
       instance?.destroy();
     });
     return {
+      localPinListing,
       t,
       target,
       content,

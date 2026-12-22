@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex items-center gap-1 py-1"
+    class="ee-resource-links flex items-center gap-1 py-1"
     :class="{
       'bg-gray-900': native,
     }"

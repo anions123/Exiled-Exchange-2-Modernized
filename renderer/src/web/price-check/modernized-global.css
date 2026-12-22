@@ -1,0 +1,77 @@
+/* Shared dark-fantasy chrome for EE2's own widgets and popovers. Keep the
+   overlay canvas transparent, native item colours and warning states intact. */
+:root {
+  --ee-ui-ink:#0c0a08; --ee-ui-panel:#18140f; --ee-ui-raised:#272017;
+  --ee-ui-border:#665337; --ee-ui-highlight:#b3965c;
+  --ee-ui-text:#ded4bf; --ee-ui-muted:#b1a38b;
+  --ee-ui-button:linear-gradient(180deg,#30271c,#15120e 63%,#211a12);
+}
+:where(#app,.tippy-box[data-theme~=light]) {color:var(--ee-ui-text)}
+:where(#app,.tippy-box[data-theme~=light]) .bg-gray-900 {background-color:var(--ee-ui-ink)}
+:where(#app,.tippy-box[data-theme~=light]) .bg-gray-800 {background-color:var(--ee-ui-panel)}
+:where(#app,.tippy-box[data-theme~=light]) .bg-gray-700 {background-color:var(--ee-ui-raised)}
+:where(#app,.tippy-box[data-theme~=light]) .bg-gray-600 {background-color:#3a3023}
+:where(#app,.tippy-box[data-theme~=light]) :is(.border-gray-500,.border-gray-600,.border-gray-700,.border-gray-800) {border-color:var(--ee-ui-border)}
+:where(#app,.tippy-box[data-theme~=light]) :is(.text-gray-100,.text-gray-200,.text-gray-300) {color:var(--ee-ui-text)}
+:where(#app,.tippy-box[data-theme~=light]) :is(.text-gray-400,.text-gray-500,.text-gray-600) {color:var(--ee-ui-muted)}
+:where(#app,.tippy-box[data-theme~=light]) .hover\:bg-gray-400:hover,
+:where(#app,.tippy-box[data-theme~=light]) .hover\:bg-gray-700:hover {background-color:#483722;color:#f0dfb8}
+:where(#app) .widget-default-style {
+  background:rgba(15,12,9,.94);border:1px solid var(--ee-ui-border);
+  border-radius:2px;box-shadow:0 3px 12px #0009;
+}
+:where(#app) .ee-SettingsWindow-window {
+  background:#17130f;border:1px solid var(--ee-ui-border);box-shadow:0 6px 24px #000b;border-radius:2px;
+}
+:where(#app) .ee-AppTitlebar-titlebar {
+  background:linear-gradient(#2c2418,#0e0b08);color:#e1c98e;border-bottom:1px solid var(--ee-ui-border);
+}
+:where(#app) .ee-AppTitlebar-titlebar button:hover {background:linear-gradient(#4b3b22,#1a140e);color:#fff0c8}
+:where(#app) .ee-SettingsWindow-menu-item {color:var(--ee-ui-muted);border:1px solid transparent}
+:where(#app) .ee-SettingsWindow-menu-item:hover {color:#f4dfb1;background:#322719}
+:where(#app) .ee-SettingsWindow-menu-item.ee-SettingsWindow-active {
+  color:#efd39a;background:linear-gradient(90deg,#42331e,#1b150e);border-color:#80683b;
+}
+:where(#app) .ee-SettingsWindow-quit-btn {color:#d8aa9d;border-color:#77493b;background:#281811}
+:where(#app,.tippy-box[data-theme~=light]) :is(.btn,button.bg-gray-800,button.bg-gray-700,button.bg-gray-900,.ee-ui-tab) {
+  color:var(--ee-ui-text);background:var(--ee-ui-button);border:1px solid var(--ee-ui-border);
+  border-radius:2px;text-shadow:0 1px 2px #000;box-shadow:inset 0 1px #e3c18f13;
+}
+:where(#app,.tippy-box[data-theme~=light]) :is(button.bg-gray-400,button.bg-gray-500,button.bg-gray-600,.ee-WidgetStashSearch-hotkey) {
+  background:var(--ee-ui-button);color:#e4cda0;border:1px solid var(--ee-ui-border);border-radius:2px;
+}
+:where(#app,.tippy-box[data-theme~=light]) :is(button.bg-gray-400,button.bg-gray-500,button.bg-gray-600):hover {border-color:var(--ee-ui-highlight);background:#47351e;color:#ffe9bb}
+:where(#app,.tippy-box[data-theme~=light]) .fa-toggle-on {color:#d5b16a}
+:where(#app,.tippy-box[data-theme~=light]) .fa-toggle-off {color:#8e8067}
+:where(#app,.tippy-box[data-theme~=light]) :is(.btn,button.bg-gray-800,button.bg-gray-700,button.bg-gray-900,.ee-ui-tab):hover:not(:disabled) {
+  color:#fff0cb;border-color:var(--ee-ui-highlight);background:linear-gradient(#4a3922,#251a10);
+}
+:where(#app,.tippy-box[data-theme~=light]) :is(button.bg-gray-900,.ee-ui-tab.bg-gray-900,button.bg-gray-800.border-gray-500) {
+  color:#f2d89b;background:linear-gradient(#4b3920,#22180f);border-color:#af8c4d;
+}
+:where(#app,.tippy-box[data-theme~=light]) :is(input:not([type=color],[type=checkbox],[type=radio],[type=range],[type=file]),select,textarea) {
+  color-scheme:dark;color:#e7d8b8;background:#100d09;border:1px solid var(--ee-ui-border);border-radius:2px;
+}
+:where(#app,.tippy-box[data-theme~=light]) :is(button,input,select,textarea):focus-visible {outline:1px solid var(--ee-ui-highlight);outline-offset:1px}
+:where(#app,.tippy-box[data-theme~=light]) :is(input[type=checkbox],input[type=radio],input[type=range]) {accent-color:#c5a367}
+:where(#app,.tippy-box[data-theme~=light]) option {background:#19150f;color:var(--ee-ui-text)}
+:where(#app,.tippy-box[data-theme~=light]) * {scrollbar-color:#82683c #110e0a}
+.tippy-box[data-theme~=light] {
+  background-color:#100d0a;color:var(--ee-ui-text);border:1px solid #8a7145;border-radius:2px;
+  box-shadow:0 6px 18px #000b;font-family:FontinSmallCaps,serif;
+}
+.tippy-box[data-theme~=light][data-placement^=top]>.tippy-arrow:before {border-top-color:#8a7145}
+.tippy-box[data-theme~=light][data-placement^=bottom]>.tippy-arrow:before {border-bottom-color:#8a7145}
+.tippy-box[data-theme~=light][data-placement^=left]>.tippy-arrow:before {border-left-color:#8a7145}
+.tippy-box[data-theme~=light][data-placement^=right]>.tippy-arrow:before {border-right-color:#8a7145}
+.tippy-box[data-theme~=light]>.tippy-backdrop {background:#100d0a}
+.tippy-box[data-theme~=light]>.tippy-svg-arrow {fill:#8a7145}
+.ee-item-editor {background:#100d0a;color:var(--ee-ui-text);font-family:FontinSmallCaps,serif;max-width:min(24rem,calc(100vw - 20px));min-width:min(24rem,calc(100vw - 20px))}
+.ee-item-editor .ee-editor-choice {border:1px solid transparent;color:#dad2c2;min-height:2.2rem}
+.ee-item-editor .ee-editor-choice .text-gray-500 {color:#d5be8f}
+.ee-item-editor .ee-editor-choice:hover {background:#32271a;border-color:#665337}
+.ee-item-editor .ee-editor-choice.bg-gray-900 {background:#362a19;border-color:#aa8b50;color:#f0e2bf}
+.ee-item-editor button:hover {color:#ffebbe}
+.ee-item-editor hr {border-color:#6a5738}
+:where(#app,.tippy-box[data-theme~=light]) .btn.hover\:bg-red-800:hover {background:#3e201b;border-color:#a56858;color:#ffd2c9}
+:where(#app,.tippy-box[data-theme~=light]) .btn.hover\:bg-green-800:hover {background:#28321b;border-color:#7b8b51;color:#e1e9b9}

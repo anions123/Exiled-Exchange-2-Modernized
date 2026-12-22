@@ -1,13 +1,6 @@
 name: Docs
 
-on:
-  push:
-    branches:
-      - 'master'
-    tags-ignore:
-      - '**'
-    paths:
-      - 'docs/**'
+on: workflow_dispatch
 
 jobs:
   deploy:

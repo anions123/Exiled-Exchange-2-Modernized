@@ -1,3 +1,4 @@
+import { localTradeSearchUrl } from "../modernized";
 import { ParsedItem } from "@/parser";
 import { AppConfig } from "@/web/Config";
 import { shallowRef, computed, shallowReactive } from "vue";
@@ -29,11 +30,9 @@ export function useTradeApi() {
         continue;
       }
       const existingRes = out.find(
-        (added, idx) =>
-          (added.accountName === result.accountName &&
-            added.priceCurrency === result.priceCurrency &&
-            added.priceAmount === result.priceAmount) ||
-          (added.accountName === result.accountName && out.length - idx <= 2), // last or prev
+        (added) => !!added.stackSize && !!result.stackSize &&
+          added.corrupted === result.corrupted && added.accountName === result.accountName &&
+          added.priceCurrency === result.priceCurrency && added.priceAmount === result.priceAmount,
       );
       if (existingRes) {
         if (existingRes.stackSize) {
@@ -62,14 +61,14 @@ export function useTradeApi() {
 
       const _searchId = searchId;
       const request = createTradeRequest(filters, stats, item);
-      const _searchResult = await requestTradeResultList(
-        request,
-        filters.trade.league,
-      );
+      const league = filters.trade.league;
+      const _searchResult = await requestTradeResultList(request, league);
       if (_searchId !== searchId) {
         return;
       }
       searchResult.value = _searchResult;
+      const localTradeUrl = localTradeSearchUrl(league, _searchResult.id);
+      const addRows = (results: PricingResult[]) => _fetchResults.push(...results.map(row => ({...row, localTradeUrl})));
 
       // first two req are parallel, then sequential on demand
       {
@@ -80,7 +79,7 @@ export function useTradeApi() {
                 _searchResult.result.slice(0, 10),
                 { accountName: AppConfig().accountName },
               ).then((results) => {
-                _fetchResults.push(...results);
+                addRows(results);
               })
             : Promise.resolve();
         const r2 =
@@ -91,7 +90,7 @@ export function useTradeApi() {
                 { accountName: AppConfig().accountName },
               ).then(async (results) => {
                 await r1.then(() => {
-                  _fetchResults.push(...results);
+                  addRows(results);
                 });
               })
             : Promise.resolve();
@@ -116,7 +115,7 @@ export function useTradeApi() {
             _searchResult.result.slice(fetched, fetched + 10),
             { accountName: AppConfig().accountName },
           ).then((results) => {
-            _fetchResults.push(...results);
+            addRows(results);
           });
           fetched += 10;
           await fetchMore();

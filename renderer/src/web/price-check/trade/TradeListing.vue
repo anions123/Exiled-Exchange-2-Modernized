@@ -1,5 +1,5 @@
 <template>
-  <div v-if="!error" class="layout-column min-h-0" style="height: auto">
+  <div v-if="!error" class="ee-results layout-column min-h-0" style="height: auto">
     <div class="mb-2 flex pl-2">
       <div class="mr-2 flex items-baseline text-gray-500">
         <span class="mr-1">{{ t(":matched") }}</span>
@@ -11,6 +11,7 @@
       <trade-links v-if="list" :get-link="makeTradeLink" />
     </div>
 
+    <local-market-strip :rows="groupedResults" />
     <div class="layout-column overflow-y-auto overflow-x-hidden">
       <table class="table-stripped w-full">
         <thead>
@@ -39,6 +40,7 @@
             >
               <div class="px-2">{{ t(":quality") }}</div>
             </th>
+            <th class="trade-table-heading ee-corruption"><div class="px-2">Corrupted</div></th>
             <th class="trade-table-heading" :class="{ 'w-full': !showSeller }">
               <div class="pl-4 pr-2">
                 <span class="ml-1" style="padding-left: 0.375rem">{{
@@ -47,18 +49,13 @@
               </div>
             </th>
             <th v-if="showSeller" class="trade-table-heading w-full">
-              <div class="px-2">{{ t(":seller") }}</div>
+              <div class="px-2">Account</div>
             </th>
           </tr>
         </thead>
         <tbody style="overflow: scroll">
-          <template v-for="(result, idx) in groupedResults">
-            <tr v-if="!result" :key="idx">
-              <td colspan="100" class="text-transparent">***</td>
-            </tr>
+          <template v-for="result in groupedResults" :key="result.id">
             <trade-item
-              v-else
-              :key="result.id"
               :result="result"
               :item="item"
               :show-seller="showSeller"
@@ -122,6 +119,7 @@
 </template>
 
 <script lang="ts">
+import { localMarketStrip } from "../modernized";
 import {
   defineComponent,
   computed,
@@ -137,8 +135,6 @@ import UiPopover from "@/web/ui/Popover.vue";
 import UiErrorBox from "@/web/ui/UiErrorBox.vue";
 import { createTradeRequest } from "./pathofexile-trade";
 import { getTradeEndpoint } from "./common";
-import { AppConfig } from "@/web/Config";
-import { PriceCheckWidget } from "@/web/overlay/interfaces";
 import { ItemFilters, StatFilter } from "../filters/interfaces";
 import { ItemCategory, ParsedItem } from "@/parser";
 import { artificialSlowdown } from "./artificial-slowdown";
@@ -153,10 +149,10 @@ import ExtractionValue from "./ExtractionValue.vue";
 
 const slowdown = artificialSlowdown(900);
 
-const SHOW_RESULTS = 20;
 
 export default defineComponent({
   components: {
+    localMarketStrip,
     ExtractionValue,
     ItemQuickPrice,
     ItemSumPrice,
@@ -181,7 +177,6 @@ export default defineComponent({
     },
   },
   setup(props) {
-    const widget = computed(() => AppConfig<PriceCheckWidget>("price-check")!);
     watch(
       () => props.item,
       (item) => {
@@ -230,18 +225,7 @@ export default defineComponent({
     return {
       t,
       list: searchResult,
-      groupedResults: computed(() => {
-        if (!slowdown.isReady.value) {
-          return Array<undefined>(SHOW_RESULTS);
-        } else {
-          return [
-            ...groupedResults.value,
-            ...(groupedResults.value.length < SHOW_RESULTS
-              ? Array<undefined>(SHOW_RESULTS - groupedResults.value.length)
-              : []),
-          ];
-        }
-      }),
+      groupedResults: computed(() => slowdown.isReady.value ? groupedResults.value : []),
       execSearch: () => {
         search(props.filters, props.stats, props.item);
       },
@@ -257,7 +241,7 @@ export default defineComponent({
 
         return undefined;
       }),
-      showSeller: computed(() => widget.value.showSeller),
+      showSeller: computed(() => "account" as const),
       makeTradeLink,
       openTradeLink() {
         showBrowser(makeTradeLink());

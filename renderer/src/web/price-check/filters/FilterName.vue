@@ -1,7 +1,7 @@
 <template>
   <div class="filter-name">
     <button
-      class="overflow-hidden text-ellipsis rounded border px-2"
+      v-if="filters.searchRelaxed" title="Switch between exact item and broader category search" class="ee-search-scope overflow-hidden text-ellipsis rounded border px-2"
       :class="{
         'border-gray-500': showAsActive,
         'border-gray-900': !showAsActive,
@@ -10,7 +10,7 @@
     >
       {{ label }}
     </button>
-    <button v-if="filters.corrupted" class="px-2" @click="toggleCorrupted">
+    <button v-if="filters.corrupted" class="ee-corrupt-toggle px-2" @click="toggleCorrupted">
       <span v-if="!filters.corrupted.value" class="text-gray-600">{{
         t("item.not_corrupted")
       }}</span>

@@ -1,5 +1,8 @@
 import { createApp, watch } from "vue";
 import App from "./web/App.vue";
+import "./web/price-check/modernized-global.css";
+import "./web/price-check/modernized-panel.css";
+import "./web/price-check/modernized-frame-preview.css";
 import * as I18n from "./web/i18n";
 import * as Data from "./assets/data";
 import { initConfig, AppConfig } from "./web/Config";

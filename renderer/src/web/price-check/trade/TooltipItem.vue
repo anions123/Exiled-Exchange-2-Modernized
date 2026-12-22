@@ -1,6 +1,6 @@
 <template>
-  <div class="flex flex-row items-start" v-if="result.displayItem">
-    <div v-if="result.displayItem.icon" class="bg-gray-600 bg-opacity-50">
+  <div class="ee-preview flex flex-row items-start" v-if="result.displayItem">
+    <div v-if="result.displayItem.icon" class="ee-preview-icon">
       <ui-detailed-item-img
         :icon="result.displayItem.icon.url"
         :item-width="result.displayItem.icon.w"
@@ -8,7 +8,7 @@
         :sockets="result.displayItem.sockets"
       />
     </div>
-    <div class="flex flex-col bg-black text-center">
+    <div class="ee-preview-info flex flex-col text-center">
       <div
         class="flex flex-col items-center justify-center px-8 text-base"
         :class="
@@ -28,11 +28,11 @@
       </div>
       <div class="flex flex-col p-1 text-center">
         <template v-for="(section, index) in sections">
-          <div v-if="section.content" :key="index">
+          <div v-if="section.content?.length" :key="index" :class="section.key === 'pseudoMods' ? 'ee-preview-pseudo' : section.key === 'craftingMeta' ? 'ee-preview-craft' : section.key.endsWith('Affixes') ? 'ee-preview-affixes' : ''">
             <div
               v-for="mod in section.content"
               :key="mod.text"
-              class="flex items-center justify-between gap-1"
+              class="ee-preview-mod flex items-center justify-between gap-1" :data-affix-kind="mod.craftTag"
             >
               <span class="flex-grow text-center">
                 <span
@@ -49,7 +49,8 @@
                   >{{ mod.value }}</span
                 >
               </span>
-              <span
+              <span v-if="mod.craftTag" class="ee-affix-icons" :title="(mod.craftTags || [mod.craftTag]).join(' / ')"><i v-for="icon in localAffixIconSpecs(mod)" :key="icon.key" v-bind="icon" /></span>
+              <span class="ee-preview-tier"
                 v-if="mod.tier"
                 :class="{
                   'text-blue-300': mod.tier.startsWith('S'),
@@ -81,8 +82,9 @@
 </template>
 
 <script lang="ts">
+import { localPreviewAffixes, localAffixIconSpecs } from "../modernized";
 import { defineComponent, PropType } from "vue";
-import { PricingResult } from "./pathofexile-trade";
+import { PricingResult, DisplayItemLine } from "./pathofexile-trade";
 import { useI18n } from "vue-i18n";
 import UiDetailedItemImg from "@/web/ui/UiDetailedItemImg.vue";
 
@@ -118,7 +120,7 @@ export default defineComponent({
       return translated;
     }
 
-    const sections = item
+    const sections: { key: string; content?: DisplayItemLine[] }[] = item
       ? [
           { key: "nameBlock", content: item.nameBlock },
           { key: "itemProps", content: item.itemProps },
@@ -126,18 +128,9 @@ export default defineComponent({
           { key: "runeMods", content: item.runeMods },
           { key: "grantedSkills", content: item.grantSkill },
           { key: "implicitMods", content: item.implicitMods },
-          {
-            key: "explicitMods",
-            content: [
-              // ? maybe keep
-              ...(item.fracturedMods ?? []),
-              ...(item.explicitMods ?? []),
-              ...(item.desecratedMods ?? []),
-              ...(item.mutatedMods ?? []),
-              ...(item.veiledMods ?? []),
-            ],
-          },
-          { key: "pseudoMods", content: item.pseudoMods },
+          ...localPreviewAffixes(item) as { key: string; content: DisplayItemLine[] }[],
+          { key: "craftingMeta", content: item.craftingMeta },
+          { key: "pseudoMods", content: item.pseudoMods?.length ? [{text: "Pseudo totals", color: 0}, ...item.pseudoMods] : [] },
         ]
       : [];
     // each tag gets its own section, since they are footers
@@ -169,6 +162,7 @@ export default defineComponent({
     return {
       t,
       translateMod,
+      localAffixIconSpecs,
       item,
       sections,
       dividerVisible,

@@ -1,3 +1,4 @@
+import { localListingCraft, localListingPseudo, localCraftProps, localModCraftTags } from "../modernized";
 import { ItemCategory, ParsedItem, ItemRarity } from "@/parser";
 import {
   ItemFilters,
@@ -509,6 +510,8 @@ export interface DisplayItemLine {
   // text should include colon if required...
   text: string;
   tier?: string;
+  craftTags?: string[];
+  craftTag?: string;
   value?: string | number;
   color: TradeNumberColors;
 }
@@ -537,6 +540,8 @@ export interface DisplayItem {
   mutatedMods?: DisplayItemLine[];
   desecratedMods?: DisplayItemLine[];
   pseudoMods?: DisplayItemLine[];
+  craftingMeta?: DisplayItemLine[];
+  craftedMods?: DisplayItemLine[];
   veiledMods?: DisplayItemLine[];
   extended?: Array<{ text: string; value: number }>;
   itemTags?: DisplayItemLine[];
@@ -561,6 +566,8 @@ export interface PricingResult {
   priceCurrency: string;
   priceCurrencyRank?: number;
   normalizedPrice?: string;
+  panelValue?: number;
+  localTradeUrl?: string | null;
   normalizedPriceCurrency?: CoreCurrency;
   isMine: boolean;
   hasNote: boolean;
@@ -1375,6 +1382,10 @@ export async function requestResults(
     let displayItem: DisplayItem | undefined;
     try {
       displayItem = parseFetchResult(result);
+      if (displayItem) {
+        try { displayItem.craftingMeta = localListingCraft(result.item); } catch (e) { console.warn("Listing affix slots unavailable", e); }
+        try { displayItem.pseudoMods = localListingPseudo(result.item, displayItem); } catch (e) { console.warn("Listing pseudo stats unavailable", e); }
+      }
     } catch (e) {
       console.error(e);
     }
@@ -1415,7 +1426,7 @@ export async function requestResults(
         result.item.properties?.find((prop) => prop.type === 78)
           ?.values[0][0] ?? String(result.item.ilvl),
       stackSize: result.item.stackSize,
-      corrupted: result.item.corrupted,
+      corrupted: !!(result.item.corrupted || result.item.doubleCorrupted),
       quality: result.item.properties?.find((prop) => prop.type === 6)
         ?.values[0][0],
       level: result.item.properties?.find((prop) => prop.type === 5)
@@ -1436,6 +1447,7 @@ export async function requestResults(
       priceCurrencyRank,
       normalizedPrice,
       normalizedPriceCurrency,
+      panelValue: normalizedCurrency?.min,
       hasNote: result.item.note != null,
       isMine: result.listing.account.name === opts.accountName,
       isInstantBuyout: result.listing.fee != null,
@@ -1701,6 +1713,7 @@ function parseModBlock(
       text: parseAffixStrings(s.description),
       color,
       tier: getTierV2(s.mods),
+      ...localCraftProps(localModCraftTags(s)),
     };
   });
 }

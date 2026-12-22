@@ -5,7 +5,7 @@
         v-for="(tab, index) in tabs"
         :key="tab"
         @click="updateTab(tab)"
-        class="px-2 py-1 leading-none text-gray-400"
+        class="ee-ui-tab px-2 py-1 leading-none text-gray-400"
         :class="{
           'bg-gray-900': modelValue === tab,
           'bg-gray-700': modelValue !== tab,

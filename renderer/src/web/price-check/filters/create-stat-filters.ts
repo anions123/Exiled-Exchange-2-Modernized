@@ -692,7 +692,7 @@ export function finalFilterTweaks(ctx: FiltersCreationContext) {
       text: "# Empty Modifier",
       statRef: "# Empty Modifier",
       disabled: true,
-      hidden: "filters.hide_empty_mod",
+      hidden: undefined,
       tag: FilterTag.Pseudo,
       sources: [],
       option: {

@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="flex justify-between">
-      <div class="flex flex-wrap items-center gap-2 pb-3">
+      <div class="ee-filter-controls flex flex-wrap items-center gap-2 pb-3">
         <filter-btn-numeric
           v-if="filters.socketNumber"
           :filter="filters.socketNumber"
@@ -164,7 +164,7 @@
       </div>
       <div
         v-if="showItemEditor !== 'none'"
-        class="flex h-8 w-8 shrink-0 items-center justify-center rounded border border-gray-500 bg-gray-900"
+        class="ee-socket-control flex h-8 w-8 shrink-0 items-center justify-center rounded border border-gray-500 bg-gray-900"
       >
         <popover :delay="[0, 500]" placement="right">
           <template #target>

@@ -35,6 +35,7 @@ export class AppUpdater {
     });
 
     // https://www.electron.build/configuration/nsis.html#portable
+    autoUpdater.autoInstallOnAppQuit = false;
     autoUpdater.autoDownload = !process.env.PORTABLE_EXECUTABLE_DIR;
 
     if (!autoUpdater.autoDownload || process.platform === "darwin") {

@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex cursor-pointer items-center overflow-hidden rounded px-1 hover:bg-gray-700"
+    class="ee-editor-choice flex cursor-pointer items-center overflow-hidden rounded px-1 hover:bg-gray-700"
     :class="[selected ? 'border bg-gray-900' : '']"
   >
     <div class="flex h-8 w-8 shrink-0 items-center justify-center">

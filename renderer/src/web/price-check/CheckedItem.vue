@@ -1,5 +1,6 @@
 <template>
-  <div v-if="noUniqueSelection" class="layout-column min-h-0 p-4">
+  <div v-if="noUniqueSelection" class="ee-card layout-column min-h-0 p-4">
+    <local-item-head :item="item" :stats="itemStats" />
     <filter-name :filters="itemFilters" :item="item" />
     <!-- <price-prediction v-if="showPredictedPrice" class="mb-4" :item="item" /> -->
     <!-- <price-trend v-else :item="item" :filters="itemFilters" /> -->
@@ -26,8 +27,8 @@
       :filters="itemFilters"
       :item="item"
     />
-    <div v-if="!doSearch" class="flex items-center justify-between">
-      <div class="flex w-40" @mouseenter="handleSearchMouseenter">
+    <div v-if="!doSearch" class="ee-submit flex items-center justify-between">
+      <div class="flex w-40">
         <button class="btn" @click="doSearch = true" style="min-width: 5rem">
           {{ t("Search") }}
         </button>
@@ -68,6 +69,7 @@
 </template>
 
 <script lang="ts">
+import { localItemHead } from "./modernized";
 import {
   defineComponent,
   PropType,
@@ -108,6 +110,7 @@ export default defineComponent({
   name: "CheckedItem",
   emits: ["item-editor-selection"],
   components: {
+    localItemHead,
     PricePrediction,
     TradeListing,
     TradeBulk,

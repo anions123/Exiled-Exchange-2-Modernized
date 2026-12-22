@@ -1,6 +1,10 @@
 publish:
-  - "github"
-productName: "Exiled Exchange 2"
+  - provider: github
+    owner: anions123
+    repo: Exiled-Exchange-2-Modernized
+    releaseType: release
+appId: "com.anions123.exiledexchange2modernized"
+productName: "Exiled Exchange 2 Modernized"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3
@@ -15,13 +19,17 @@ files:
 extraMetadata:
   main: "main.js"
 nsis:
+  artifactName: "Exiled-Exchange-2-Modernized-Setup-${version}.${ext}"
   oneClick: false
   allowToChangeInstallationDirectory: true
+portable:
+  artifactName: "Exiled-Exchange-2-Modernized-Portable-${version}.${ext}"
 win:
   target:
     - "nsis"
     - "portable"
 linux:
+  artifactName: "Exiled-Exchange-2-Modernized-${version}.${ext}"
   target:
     - "AppImage"
 mac:

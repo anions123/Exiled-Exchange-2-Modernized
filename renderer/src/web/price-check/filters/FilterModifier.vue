@@ -25,7 +25,7 @@
           >
             <span class="truncate"
               ><item-modifier-text
-                :text="showShortText ? shortText : text"
+                :text="text"
                 :roll="roll?.value"
             /></span>
             <span class="search-text-full whitespace-pre-wrap"

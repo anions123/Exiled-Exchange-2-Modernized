@@ -1,5 +1,5 @@
 <template>
-  <div class="min-w-96 max-w-96 bg-gray-800 text-gray-200">
+  <div class="ee-item-editor min-w-96 max-w-96 bg-gray-800 text-gray-200">
     <augment-editor
       v-if="actualItemType === ItemEditorType.Augment"
       :item="item"

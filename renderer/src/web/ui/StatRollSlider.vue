@@ -1,6 +1,6 @@
 <template>
   <div
-    class="relative flex h-5 items-center justify-between rounded bg-gray-700 p-0.5"
+    class="ee-roll-slider relative flex h-5 items-center justify-between rounded bg-gray-700 p-0.5"
     ref="rootEl"
     :class="$style[state.mode]"
     @mousedown="handleMousedown"

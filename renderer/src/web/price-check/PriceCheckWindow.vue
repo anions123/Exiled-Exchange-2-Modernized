@@ -12,6 +12,7 @@
       class="layout-column shrink-0"
       style="width: var(--game-panel)"
     ></div>
+    <local-pinned-cards :preview="TooltipItem" />
     <div
       id="price-window"
       class="layout-column pointer-events-auto shrink-0 text-gray-200"
@@ -22,6 +23,7 @@
         @click="openLeagueSelection"
         :title="title"
       >
+        <local-drag-control />
         <ui-popover
           v-if="stableOrbCost && xchgRateCurrency?.id"
           trigger="click"
@@ -128,6 +130,8 @@
 </template>
 
 <script lang="ts">
+import { localPinnedCards, localDragControl } from "./modernized";
+import TooltipItem from "./trade/TooltipItem.vue";
 import {
   defineComponent,
   inject,
@@ -195,11 +199,11 @@ export default defineComponent({
         hotkeyLocked: "Ctrl + Alt + D",
         showSeller: false,
         searchStatRange: 10,
-        showCursor: true,
+        showCursor: false,
         requestPricePrediction: false,
         // New Settings EE2
         defaultAllSelected: false,
-        itemHoverTooltip: "keybind",
+        itemHoverTooltip: "always",
         alwaysShowTier: false,
         coreCurrency: "exalted",
         currencyVolume: "both",
@@ -212,6 +216,7 @@ export default defineComponent({
     },
   } satisfies WidgetSpec,
   components: {
+    localPinnedCards, localDragControl,
     AppTitleBar,
     CheckedItem,
     UnidentifiedResolver,
@@ -355,7 +360,7 @@ export default defineComponent({
 
     const leagues = useLeagues();
     const title = computed(
-      () => leagues.selectedId.value || "Exiled Exchange 2",
+      () => leagues.selectedId.value || "Exiled Exchange 2 Modernized",
     );
     const stableOrbCost = computed(() =>
       xchgRate.value ? Math.round(xchgRate.value) : null,
@@ -429,6 +434,7 @@ export default defineComponent({
     const { t } = useI18n();
 
     return {
+      TooltipItem,
       t,
       clickPosition,
       isBrowserShown,
