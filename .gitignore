@@ -31,3 +31,6 @@ docs/.vitepress/cache
 
 # AppImage validation extracts AppRun here
 /main/squashfs-root/
+
+# Python sync tooling caches
+__pycache__/

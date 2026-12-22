@@ -33,6 +33,7 @@ jobs:
         with:
           name: renderer-dist
           path: renderer/dist
+          retention-days: 3
 
   package:
     needs: renderer
@@ -49,6 +50,7 @@ jobs:
         with:
           name: renderer-dist
           path: renderer/dist
+          retention-days: 3
       - run: npm ci
         working-directory: main
       - run: npm run build
@@ -59,6 +61,7 @@ jobs:
         with:
           name: installers-${{ matrix.os }}
           if-no-files-found: error
+          retention-days: 3
           path: |
             main/dist/*.AppImage
             main/dist/*.exe

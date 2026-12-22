@@ -1,0 +1,131 @@
+name: Upstream sync (review only)
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Rebuild an existing upstream preview
+        type: boolean
+        default: false
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    if: github.repository == 'anions123/Exiled-Exchange-2-Modernized' && github.ref == 'refs/heads/modernized'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      candidate: ${{ steps.sync.outputs.candidate }}
+      branch: ${{ steps.sync.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - run: python3 -m unittest discover -s scripts -p 'test_sync_upstream.py'
+      - id: sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REBUILD_EXISTING: ${{ inputs.rebuild }}
+        run: python3 scripts/sync_upstream.py
+
+  renderer:
+    needs: sync
+    if: needs.sync.outputs.candidate != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.sync.outputs.candidate }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: python3 versionCheck.py
+      - run: npm ci
+        working-directory: renderer
+      - run: npm run lint
+        working-directory: renderer
+      - run: npm run build
+        working-directory: renderer
+      - run: npm run test -- --run
+        working-directory: renderer
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upstream-preview-renderer
+          path: renderer/dist
+          retention-days: 3
+
+  package:
+    needs: [sync, renderer]
+    if: needs.sync.outputs.candidate != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.sync.outputs.candidate }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: upstream-preview-renderer
+          path: renderer/dist
+      - run: npm ci
+        working-directory: main
+      - run: npm run build
+        working-directory: main
+      - run: npm run package -- --publish never
+        working-directory: main
+      - uses: actions/upload-artifact@v7
+        with:
+          name: upstream-preview-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 3
+          path: |
+            main/dist/*.AppImage
+            main/dist/*.exe
+            main/dist/*.blockmap
+            main/dist/latest*.yml
+
+
+  report:
+    needs: [sync, renderer, package]
+    if: always() && needs.sync.outputs.candidate != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Post preview status to the review PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW_BRANCH: ${{ needs.sync.outputs.branch }}
+          RENDERER_STATUS: ${{ needs.renderer.result }}
+          PACKAGE_STATUS: ${{ needs.package.result }}
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --base modernized --head "$REVIEW_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [[ -z "$pr" ]]; then
+            echo "No open review PR; see the workflow result."
+            exit 0
+          fi
+          gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body "Preview build results: renderer/tests **$RENDERER_STATUS**, Linux/Windows packaging **$PACKAGE_STATUS**. [Workflow and temporary artifacts](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). No release published."
